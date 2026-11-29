@@ -10,7 +10,30 @@ public final class GlobalHotkey {
     private var source: CFRunLoopSource?
     private var watchdogTimer: Timer?
     public init(monitor: HotkeyMonitor) { self.monitor = monitor }
-    public static var physicalKeys: Set<UInt16> { Set([UInt16(54),55,56,58,59,60,61,62].filter { CGEventSource.keyState(.combinedSessionState, key: $0) }) }
+    public static func isModifierPressed(key: UInt16, flags: UInt64) -> Bool {
+        // Device-dependent left/right masks distinguish single-side release; fall back to generic mask if a keyboard/remapper omits side bits.
+        let masks: [UInt16: (bit: UInt64, both: UInt64, generic: UInt64)] = [
+            59: (0x1, 0x2001, 0x40000),
+            62: (0x2000, 0x2001, 0x40000),
+            56: (0x2, 0x6, 0x20000),
+            60: (0x4, 0x6, 0x20000),
+            55: (0x8, 0x18, 0x100000),
+            54: (0x10, 0x18, 0x100000),
+            58: (0x20, 0x60, 0x80000),
+            61: (0x40, 0x60, 0x80000),
+            57: (0x10000, 0x10000, 0x10000),
+            63: (0x800000, 0x800000, 0x800000)
+        ]
+        guard let info = masks[key] else { return false }
+        if flags & info.both != 0 { return flags & info.bit != 0 }
+        return flags & info.generic != 0
+    }
+    public static var physicalKeys: Set<UInt16> {
+        let currentFlags = CGEventSource.flagsState(.combinedSessionState).rawValue
+        return Set([UInt16(54),55,56,58,59,60,61,62].filter {
+            CGEventSource.keyState(.combinedSessionState, key: $0) || isModifierPressed(key: $0, flags: currentFlags)
+        })
+    }
     public func start() -> Bool {
         if tap != nil { return true }
         let mask = (CGEventMask(1) << CGEventType.flagsChanged.rawValue) | (1 << CGEventType.keyDown.rawValue) | (1 << CGEventType.keyUp.rawValue)
@@ -47,9 +70,7 @@ public final class GlobalHotkey {
         }
         let pressed: Bool
         if type == .flagsChanged {
-            // Device-dependent flags distinguish left/right release even with the other side held.
-            let flags: [UInt16: UInt64] = [59:0x1, 62:0x2000, 56:0x2, 60:0x4, 55:0x8, 54:0x10, 58:0x20, 61:0x40, 57:0x10000, 63:0x800000]
-            pressed = flags[key].map { event.flags.rawValue & $0 != 0 } ?? false
+            pressed = Self.isModifierPressed(key: key, flags: event.flags.rawValue)
         } else { pressed = type == .keyDown }
         dispatch(monitor.event(key: key, isDown: pressed, now: ProcessInfo.processInfo.systemUptime))
     }

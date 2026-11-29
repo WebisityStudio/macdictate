@@ -44,7 +44,7 @@ from pathlib import Path
 info = {
  'CFBundleName':'MacDictate', 'CFBundleDisplayName':'MacDictate',
  'CFBundleIdentifier':'com.macdictate.MacDictate', 'CFBundleExecutable':'MacDictate',
- 'CFBundlePackageType':'APPL', 'CFBundleShortVersionString':'0.3.1', 'CFBundleVersion':'0.3.1',
+ 'CFBundlePackageType':'APPL', 'CFBundleShortVersionString':'0.3.2', 'CFBundleVersion':'0.3.2',
  'LSMinimumSystemVersion':'14.0', 'LSUIElement':True, 'NSHighResolutionCapable':True,
  'NSMicrophoneUsageDescription':'MacDictate listens only while you hold its shortcut or test your microphone. Speech is processed offline on this Mac; audio is never saved.',
  'NSPrincipalClass':'NSApplication', 'MacDictateCommit':os.environ['MACDICTATE_BUILD_COMMIT'],

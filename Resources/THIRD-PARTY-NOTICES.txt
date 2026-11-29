@@ -1,4 +1,4 @@
-MacDictate 0.3.1 — third-party notices
+MacDictate 0.3.2 — third-party notices
 ====================================
 
 MacDictate and the WinDictate code it ports: MIT (see LICENSE.txt).

@@ -1,10 +1,12 @@
 import Foundation
 
 public enum HotkeyPreset: String, Codable, CaseIterable {
-    case controlOption = "Ctrl+Option", rightOption = "Right Option", rightCommand = "Right Command", rightControl = "Right Ctrl", controlShift = "Ctrl+Shift", optionShift = "Option+Shift"
+    case controlOption = "Ctrl+Option", commandOption = "Cmd+Option", commandShift = "Cmd+Shift", optionShift = "Option+Shift", rightOption = "Right Option", rightCommand = "Right Command", rightControl = "Right Ctrl", controlShift = "Ctrl+Shift"
     public var groups: [Set<UInt16>] {
         switch self {
         case .controlOption: return [[59,62],[58,61]]
+        case .commandOption: return [[55,54],[58,61]]
+        case .commandShift: return [[55,54],[56,60]]
         case .rightOption: return [[61]]
         case .rightCommand: return [[54]]
         case .rightControl: return [[62]]

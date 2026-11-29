@@ -37,6 +37,11 @@ import MacDictateCore
             AVCaptureDevice.requestAccess(for: .audio) { [weak self] _ in DispatchQueue.main.async { self?.refreshPermissions() } }
         } else { openPane("Privacy_Microphone") }
     }
+    func openAccessibilityPermissions() {
+        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+        _ = AXIsProcessTrustedWithOptions(options)
+        openPane("Privacy_Accessibility")
+    }
     func openPane(_ name: String) { if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?"+name) { NSWorkspace.shared.open(url) } }
 }
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
@@ -79,7 +84,7 @@ import MacDictateCore
             guard let self else { return }
             self.state.stopTest(); self.hotkey.reconfigure(self.state.settings)
             self.controller.settings = self.state.settings; self.indicator.model.style = self.state.settings.indicator
-            self.log.record(.settingsSaved); self.rebuildMenu()
+            self.log.record(.settingsSaved); self.enableIfReady()
         }
         state.onPreview = { [weak self] in
             guard let self, !self.controller.isRecording else { return }
@@ -146,7 +151,7 @@ import MacDictateCore
         func add(_ title: String, _ action: Selector? = nil, key: String = "") -> NSMenuItem {
             let entry = NSMenuItem(title: title, action: action, keyEquivalent: key); entry.target = self; menu.addItem(entry); return entry
         }
-        add("MacDictate 0.3.1").isEnabled = false
+        add("MacDictate 0.3.2").isEnabled = false
         add("Hold \(state.settings.hotkey.rawValue) to talk").isEnabled = false
         add(state.status).isEnabled = false
         menu.addItem(.separator())
